@@ -107,6 +107,7 @@
     // Resaltar enlace activo según la sección visible en pantalla
     const sections = [
       document.getElementById('inicio'),
+      document.getElementById('como-te-ayudamos'),
       document.getElementById('renta-variable'),
       document.getElementById('servicios-digitales'),
       document.getElementById('filosofia'),
@@ -137,78 +138,32 @@
   }
 
   /* ==========================================================================
-     2. SECCIÓN DUAL INTERACTIVA (LAS DOS PATAS ESTRATÉGICAS)
+     2. PILARES INTEGRADOS (SIMULADOR CAGR Y PESTAÑAS DE SERVICIOS DIGITALES)
      ========================================================================== */
   function initStrategicPillars() {
-    const filterButtons = document.querySelectorAll('[data-pillar-filter]');
-    const pillarsGrid = document.getElementById('pillars-grid');
-    const pillarCards = document.querySelectorAll('[data-pillar-category]');
-    const heroFocusButtons = document.querySelectorAll('[data-focus-pillar]');
-
-    // Función para aplicar el filtro de visualización de las dos patas
-    const applyPillarFilter = (filterValue) => {
-      filterButtons.forEach((btn) => {
-        const isMatch = btn.getAttribute('data-pillar-filter') === filterValue;
-        btn.classList.toggle('active', isMatch);
-        btn.setAttribute('aria-selected', String(isMatch));
-      });
-
-      if (pillarsGrid) {
-        pillarsGrid.classList.toggle('single-focus', filterValue !== 'all');
-      }
-
-      pillarCards.forEach((card) => {
-        const category = card.getAttribute('data-pillar-category');
-        const shouldShow = filterValue === 'all' || category === filterValue;
-        card.classList.toggle('is-hidden', !shouldShow);
-      });
+    // Resaltado sutil al navegar directamente a uno de los pilares del ecosistema
+    const highlightTargetSection = (sectionId) => {
+      const targetEl = document.getElementById(sectionId);
+      if (!targetEl) return;
+      targetEl.classList.remove('is-highlighted');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('is-highlighted');
     };
 
-    filterButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const filterValue = button.getAttribute('data-pillar-filter') || 'all';
-        applyPillarFilter(filterValue);
-      });
-    });
-
-    // Si se pulsa un botón del Hero o navegación hacia una pata oculta, mostrar todas y resaltar
-    const ensurePillarVisibleAndHighlight = (category) => {
-      applyPillarFilter('all');
-      const targetCard = document.querySelector(
-        `[data-pillar-category="${category}"]`
-      );
-      if (targetCard) {
-        targetCard.classList.remove('is-highlighted');
-        // Forzar reflow para reiniciar animación
-        void targetCard.offsetWidth;
-        targetCard.classList.add('is-highlighted');
-      }
-    };
-
-    heroFocusButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pillar = btn.getAttribute('data-focus-pillar');
-        if (pillar) {
-          ensurePillarVisibleAndHighlight(pillar);
-        }
-      });
-    });
-
-    // Enlaces del menú que apuntan a #renta-variable o #servicios-digitales
     document
       .querySelectorAll('a[href="#renta-variable"], a[href="#servicios-digitales"]')
       .forEach((anchor) => {
         anchor.addEventListener('click', () => {
           const href = anchor.getAttribute('href');
           if (href === '#renta-variable') {
-            ensurePillarVisibleAndHighlight('finance');
+            highlightTargetSection('renta-variable');
           } else if (href === '#servicios-digitales') {
-            ensurePillarVisibleAndHighlight('tech');
+            highlightTargetSection('servicios-digitales');
           }
         });
       });
 
-    // Simulador de Interés Compuesto (11% CAGR) en Pata 1
+    // Simulador de Interés Compuesto (11% CAGR) en el pilar de Renta Variable
     const horizonButtons = document.querySelectorAll('[data-years]');
     const simHorizonLabel = document.getElementById('sim-horizon-label');
     const simFinalValue = document.getElementById('sim-final-value');
